@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>NVIDIA Agent Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><span></span><span></span></div>
+        <div>
+          <strong>Agent Studio</strong>
+          <small>NVIDIA API Catalog</small>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Hauptnavigation">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">⌂</span><span>Übersicht</span>
+        </button>
+        <button class="nav-item" data-page="keys">
+          <span class="nav-icon">⌘</span><span>API-Keys</span><b id="nav-key-count">0</b>
+        </button>
+        <button class="nav-item" data-page="tasks">
+          <span class="nav-icon">◎</span><span>Aufgaben</span><b id="nav-task-count">0</b>
+        </button>
+        <button class="nav-item" data-page="settings">
+          <span class="nav-icon">⚙</span><span>Einstellungen</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="pulse"></span>
+        <div><strong>Local-first</strong><small>Keys verlassen die App nur verschlüsselt im API-Aufruf.</small></div>
+      </div>
+      <div class="sidebar-footer">Unabhängiges Desktop-Tool<br>Keine Verbindung zu NVIDIA</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="page-eyebrow">ARBEITSZENTRALE</p>
+          <h1 id="page-title">Übersicht</h1>
+        </div>
+        <div class="top-actions">
+          <span class="connection"><i></i> lokal bereit</span>
+          <button class="button primary small" data-page="dashboard" data-focus="new-objective">+ Neue Aufgabe</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="hero-grid">
+          <article class="hero-card">
+            <div class="hero-glow"></div>
+            <p class="eyebrow green">PERSISTENTER ARBEITSMODUS</p>
+            <h2>Ein Ziel. Viele Schritte.<br><span>Sauber fortgesetzt.</span></h2>
+            <p>Der Agent arbeitet schrittweise in einem isolierten Ordner, protokolliert jede Aktion und prüft seinen Abschluss gegen deine Kriterien.</p>
+            <div class="hero-points">
+              <span>✓ Neustartfest</span><span>✓ Key-Failover</span><span>✓ Prüfschritt</span>
+            </div>
+          </article>
+          <div class="stats" id="dashboard-stats"></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <section class="panel compose-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">NEUE AUFGABE</p><h3>Was soll erledigt werden?</h3></div>
+              <span class="step-tag">01 / Ziel</span>
+            </div>
+            <form id="task-form">
+              <label>Titel <span>optional</span>
+                <input id="task-title" maxlength="100" placeholder="z. B. Portfolio-Website erstellen">
+              </label>
+              <label>Aufgabe / Ziel
+                <textarea id="new-objective" rows="5" required placeholder="Beschreibe das gewünschte Ergebnis möglichst konkret …"></textarea>
+              </label>
+              <label>Wann ist die Aufgabe erfüllt?
+                <textarea id="task-criteria" rows="3" placeholder="z. B. Alle Tests bestehen, README vorhanden, Ergebnisdateien liegen im Arbeitsordner …"></textarea>
+              </label>
+              <div class="form-row">
+                <label>Befehlsmodus
+                  <select id="task-permission">
+                    <option value="ask">Jeden Befehl freigeben</option>
+                    <option value="files">Nur Dateien, keine Befehle</option>
+                    <option value="unattended">Unbeaufsichtigt (erweitert)</option>
+                  </select>
+                </label>
+                <label>Schrittlimit
+                  <input id="task-max-steps" type="number" min="1" max="1000" value="50">
+                </label>
+              </div>
+              <div class="warning-inline" id="unattended-warning" hidden>
+                <strong>Unbeaufsichtigt ist mächtig.</strong> Erlaubte Entwicklungsprogramme dürfen ohne Nachfrage im Aufgabenordner laufen. Fremder Code kann trotzdem Risiken enthalten.
+              </div>
+              <div class="form-actions">
+                <span>Du kannst jederzeit pausieren oder stoppen.</span>
+                <button class="button primary" type="submit">Aufgabe anlegen & starten <span>→</span></button>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel recent-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow">AKTIVITÄT</p><h3>Letzte Aufgaben</h3></div>
+              <button class="text-button" data-page="tasks">Alle ansehen →</button>
+            </div>
+            <div id="recent-tasks" class="recent-tasks"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="page-keys">
+        <div class="page-intro">
+          <div><p class="eyebrow green">VERSCHLÜSSELTER SCHLÜSSELBUND</p><h2>API-Keys verwalten</h2><p>Keys werden mit Windows DPAPI verschlüsselt. Die Oberfläche zeigt nur die letzten vier Zeichen.</p></div>
+          <a class="button ghost" href="https://build.nvidia.com/" target="_blank" rel="noreferrer">Key bei build.nvidia.com holen ↗</a>
+        </div>
+        <div class="keys-layout">
+          <section class="panel key-add-panel">
+            <div class="panel-heading"><div><p class="eyebrow">IMPORT</p><h3>Keys hinzufügen</h3></div></div>
+            <form id="key-form">
+              <label>Gruppenname
+                <input id="key-label" value="NVIDIA Key" maxlength="80">
+              </label>
+              <label>API-Keys <span>einer pro Zeile</span>
+                <textarea id="key-input" rows="10" required spellcheck="false" autocomplete="off" placeholder="nvapi-…&#10;nvapi-…"></textarea>
+              </label>
+              <div class="secure-note"><span>▣</span><p><strong>Keine Klartextspeicherung</strong><br>Die Keys werden vor dem Schreiben mit deinem Windows-Benutzerkonto verschlüsselt.</p></div>
+              <button class="button primary wide" type="submit">Verschlüsselt speichern</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">KEY-POOL</p><h3>Gespeicherte Keys</h3></div><span id="key-summary" class="step-tag">0 aktiv</span></div>
+            <div id="key-list" class="key-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="page-tasks">
+        <div class="page-intro">
+          <div><p class="eyebrow green">DAUERHAFTE WARTESCHLANGE</p><h2>Aufgaben & Arbeitsprotokoll</h2><p>Jeder Schritt bleibt nachvollziehbar. Ein laufender Agent wird nach einem App-Neustart fortgesetzt.</p></div>
+          <button class="button primary" data-page="dashboard" data-focus="new-objective">+ Neue Aufgabe</button>
+        </div>
+        <div class="tasks-layout">
+          <section class="panel task-browser">
+            <div class="panel-heading"><div><p class="eyebrow">AUFGABEN</p><h3>Warteschlange</h3></div></div>
+            <div id="task-list" class="task-list"></div>
+          </section>
+          <section class="panel task-detail" id="task-detail"></section>
+        </div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="page-intro">
+          <div><p class="eyebrow green">KONFIGURATION</p><h2>Modell & Laufzeit</h2><p>Die Voreinstellungen sind auf kontrollierte, zuverlässige Agentenschritte ausgelegt.</p></div>
+        </div>
+        <section class="panel settings-panel">
+          <form id="settings-form">
+            <div class="settings-section">
+              <div class="settings-copy"><p class="eyebrow">NVIDIA API</p><h3>Modellzugang</h3><p>Verwende den Modellnamen aus dem NVIDIA API Catalog. Nicht jedes Modell hält das JSON-Protokoll gleich zuverlässig ein.</p></div>
+              <div class="settings-fields">
+                <label>Modell
+                  <input id="setting-model" required placeholder="nvidia/llama-3.1-nemotron-nano-8b-v1">
+                </label>
+                <label>Chat-Completions-Endpunkt
+                  <input id="setting-base-url" type="url" required>
+                </label>
+                <div class="warning-inline compact"><strong>Achtung bei eigenen Endpunkten:</strong> Der ausgewählte API-Key wird als Bearer-Token dorthin gesendet. Verwende nur vertrauenswürdige HTTPS-Adressen.</div>
+              </div>
+            </div>
+            <div class="settings-section">
+              <div class="settings-copy"><p class="eyebrow">AUSGABE</p><h3>Antwortverhalten</h3><p>Niedrige Temperatur verbessert die Zuverlässigkeit strukturierter Agentenaktionen.</p></div>
+              <div class="settings-fields two-col">
+                <label>Temperatur (0–1)<input id="setting-temperature" type="number" min="0" max="1" step="0.1"></label>
+                <label>Max. Tokens pro Aufruf<input id="setting-max-tokens" type="number" min="128" max="8192" step="128"></label>
+                <label>Standard-Schrittlimit<input id="setting-max-steps" type="number" min="1" max="1000"></label>
+                <label>Pause zwischen Schritten (ms)<input id="setting-delay" type="number" min="250" max="60000" step="250"></label>
+              </div>
+            </div>
+            <div class="settings-section last">
+              <div class="settings-copy"><p class="eyebrow">FORTSETZUNG</p><h3>Nach Neustart</h3><p>Laufende Aufgaben werden aus dem lokalen Zustandsprotokoll wiederhergestellt.</p></div>
+              <div class="settings-fields">
+                <label class="switch-row"><span><strong>Laufende Aufgaben automatisch fortsetzen</strong><small>Aktiviert die Warteschlange beim nächsten App-Start erneut.</small></span><input id="setting-resume" type="checkbox"><i></i></label>
+              </div>
+            </div>
+            <div class="settings-actions"><span id="settings-status"></span><button class="button primary" type="submit">Einstellungen speichern</button></div>
+          </form>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+node_modules/
+target/
+.venv/
+__pycache__/
+*.pyc
+.env*
+*.log
+out/
+release/
+*.glb
+*.mp3
+.DS_Store
+
+state.json
+workspaces/
+*.exe
+*.key

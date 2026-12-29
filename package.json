@@ -1,0 +1,57 @@
+{
+  "name": "nvidia-agent-studio",
+  "version": "1.0.0",
+  "description": "A persistent, local-first desktop agent for NVIDIA API Catalog models.",
+  "main": "src/main.js",
+  "author": "Felixo007",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "electron-builder --win nsis portable"
+  },
+  "devDependencies": {
+    "electron": "43.3.0",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "local.agentfoundry.nvidia",
+    "productName": "NVIDIA Agent Studio",
+    "asar": true,
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "artifactName": "NVIDIA-Agent-Studio-${version}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "NVIDIA-Agent-Studio-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "portable": {
+      "artifactName": "NVIDIA-Agent-Studio-Portable-${version}-${arch}.${ext}"
+    }
+  },
+  "private": true
+}
